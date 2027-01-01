@@ -3,6 +3,8 @@
 .env
 .env.*
 !.env.example
+.env.local
+.env.*.local
 
 # Python
 venv/
@@ -26,3 +28,9 @@ processed/
 # IDE
 .vscode/
 .idea/
+
+# Local evaluation outputs
+evaluation_results.json
+
+# Model caches
+.cache/

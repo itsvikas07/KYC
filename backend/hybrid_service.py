@@ -1,8 +1,8 @@
 from vector_service import semantic_search
 from keyword_service import keyword_search
-import re
 
-from keyword_service import tokenize
+
+
 
 RRF_K = 60
 
@@ -104,37 +104,4 @@ def hybrid_search(question, top_k=5):
         keyword_results,
         top_k=candidate_k * 2
     )
-
-    results = prioritize_course_codes(
-        question,
-        results
-    )
-
     return results[:top_k]
-def prioritize_course_codes(question, results):
-
-    course_codes = re.findall(
-        r"\b\d{2}[a-z]\d{3}\b",
-        question.lower()
-    )
-
-    if not course_codes:
-        return results
-
-    exact_matches = []
-
-    other_results = []
-
-    for result in results:
-
-        tokens = set(tokenize(result["text"]))
-
-        if any(code in tokens for code in course_codes):
-
-            exact_matches.append(result)
-
-        else:
-
-            other_results.append(result)
-
-    return exact_matches + other_results

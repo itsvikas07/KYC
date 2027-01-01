@@ -13,7 +13,8 @@ from hybrid_service import hybrid_search
 from keyword_service import keyword_search
 from rerank_service import rerank_search
 from fastapi.middleware.cors import CORSMiddleware
-
+from advanced_service import advanced_search
+from keyword_service import invalidate_bm25_cache
 app = FastAPI(title="KYC")
 app.add_middleware(
     CORSMiddleware,
@@ -133,6 +134,7 @@ def upload_document(file: UploadFile = File(...)):
         with open(json_path, "w", encoding="utf-8") as output:
             json.dump(chunks, output, indent=4, ensure_ascii=False)
         indexed_count = store_chunks(chunks)
+        invalidate_bm25_cache()
         return {
         "message": "Document processed successfully",
         "document_id": document_id,
@@ -317,4 +319,35 @@ def search_hybrid(data: SearchRequest):
         raise HTTPException(
             status_code=500,
             detail="Unable to perform hybrid search"
+        )
+
+
+@app.post("/search/advanced")
+def search_advanced(data: SearchRequest):
+
+    try:
+
+        results = advanced_search(
+            data.question,
+            top_k=data.top_k
+        )
+
+        for result in results:
+
+            result.pop("rerank_text", None)
+            result.pop("neighbor_chunks", None)
+
+        return {
+            "question": data.question,
+            "total_results": len(results),
+            "results": results
+        }
+
+    except Exception as e:
+
+        print("Advanced search error:", e)
+
+        raise HTTPException(
+            status_code=500,
+            detail="Advanced search failed"
         )

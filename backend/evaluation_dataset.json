@@ -1,0 +1,24 @@
+[
+    {
+        "question": "What is 23N504?",
+        "relevant_chunks": [
+            {
+                "document_name": "reg_book.pdf",
+                "chunk_id": 105
+            },
+            {
+                "document_name": "reg_book.pdf",
+                "chunk_id": 8
+            }
+        ]
+    },
+    {
+        "question": "Which textbooks should I refer for 23N604?",
+        "relevant_chunks": [
+            {
+                "document_name": "reg_book.pdf",
+                "chunk_id": 122
+            }
+        ]
+    }
+]

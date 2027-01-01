@@ -1,13 +1,25 @@
 from db import get_connection
 
-with get_connection() as connection:
+try:
 
-    with connection.cursor() as cursor:
+    print("Connecting to Supabase...")
 
-        cursor.execute("SELECT NOW()")
-
-        result = cursor.fetchone()
+    with get_connection() as connection:
 
         print("Database connected successfully")
 
-        print(result)
+        with connection.cursor() as cursor:
+
+            cursor.execute(
+                "SELECT COUNT(*) FROM document_chunks"
+            )
+
+            result = cursor.fetchone()
+
+            print("Total chunks:", result[0])
+
+except Exception as e:
+
+    print("Database connection failed:")
+
+    print(e)

@@ -1,3 +1,4 @@
+
 from sentence_transformers import CrossEncoder
 from torch import nn
 from hybrid_service import hybrid_search
@@ -6,15 +7,20 @@ from hybrid_service import hybrid_search
 rerank_model = CrossEncoder(
     "cross-encoder/ms-marco-MiniLM-L-6-v2",
     max_length=512,
-    device="cpu"
+    device="cpu",
+    local_files_only=True
 )
 
-MIN_RERANK_SCORE = 0.0
+MIN_RERANK_SCORE = -5.0
+
 
 def rerank_results(question, results, top_k=5):
 
     if not results:
+        print("No results received for reranking")
         return []
+
+    print("\nCandidates received for reranking:", len(results))
 
     pairs = []
 
@@ -22,7 +28,7 @@ def rerank_results(question, results, top_k=5):
 
         pairs.append([
             question,
-            result["text"]
+            result.get("rerank_text", result["text"])
         ])
 
     scores = rerank_model.predict(
@@ -47,19 +53,56 @@ def rerank_results(question, results, top_k=5):
         reverse=True
     )
 
+    print("\n========== RERANKING SCORES ==========")
+
+    for result in reranked_results:
+
+        print("Chunk ID:", result["chunk_id"])
+        print("Page:", result["page_number"])
+        print("Rerank score:", result["rerank_score"])
+        print("Text:", result["text"][:250])
+        print("-" * 60)
+
     return reranked_results[:top_k]
+
 
 def filter_relevant_results(results):
 
     filtered_results = []
 
+    print("\n========== RELEVANCE FILTER ==========")
+
+    print("Minimum rerank score:", MIN_RERANK_SCORE)
+
     for result in results:
 
-        if result["rerank_score"] >= MIN_RERANK_SCORE:
+        score = result["rerank_score"]
+
+        if score >= MIN_RERANK_SCORE:
 
             filtered_results.append(result)
 
+            print(
+                "Accepted:",
+                result["chunk_id"],
+                "Score:",
+                score
+            )
+
+        else:
+
+            print(
+                "Rejected:",
+                result["chunk_id"],
+                "Score:",
+                score
+            )
+
+    print("Results before filtering:", len(results))
+    print("Results after filtering:", len(filtered_results))
+
     return filtered_results
+
 
 def rerank_search(question, top_k=5):
 
